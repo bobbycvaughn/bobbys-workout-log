@@ -5,7 +5,8 @@ function openMainTab(next, chosenPlan) {
   tab = next;
   section = 'entry';
   backlog = false;
-  if (next === 'workout') { date = today; if (chosenPlan) plan = chosenPlan; }
+  if (next !== 'run') hmRunDraft=null;
+  if (next === 'workout') { date = today; plan = chosenPlan || hmDefaultPlan(today); }
   rotateVerse();
   render();
   view.scrollIntoView({block:'start'});
@@ -50,6 +51,7 @@ function renderToday() {
     <div class="dashboard-stats"><section class="stat"><strong>${Number(runMiles.toFixed(2))} mi</strong>Run today</section><section class="stat"><strong>${latestWeight ? latestWeight.amount+' lb' : '—'}</strong>${latestWeight ? 'Latest · '+dateLabel(latestWeight.date)+(latestWeight.time?' · '+clockLabel(latestWeight.time):' · Time not recorded') : 'No weigh-ins yet'}</section></div>
     <section class="card" id="weekly-recap"></section>`;
   view.querySelectorAll('[data-open]').forEach(button=>button.onclick=()=>openMainTab(button.dataset.open,button.dataset.letter));
+  view.querySelector('.dashboard-stats').before(hmProgressCard());
   view.querySelector('#weekly-recap').before(achievementTools());
   renderWeeklyRecap();
 }

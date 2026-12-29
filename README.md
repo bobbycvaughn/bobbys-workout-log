@@ -4,6 +4,14 @@ A mobile-first, locally saved workout and activity tracker with a black-and-red 
 
 [Open Bobby’s Workout Log](https://bobbycvaughn.github.io/bobbys-workout-log/)
 
+## Half-marathon training (December 28, 2026 – May 2, 2027)
+
+The 18-week plan is on the dashboard and in the dedicated Half Marathon Plan tab. All 126 calendar days cover easy runs, run/walk, conditional tempo, long runs, strength, cross-training and rest. Planned and actual mileage use your existing activity history (including mixed run/walk for the training plan). You can mark sessions complete or skipped, record effort, pain, notes and long-run fuel, and browse all 18 weeks. The original race-neutral run charts and achievements retain their prior definitions.
+
+Runner strength (Workout H) is the default during the training period; original A/B/C routines and historical exercise IDs remain available. The new plan contains goblet squats, Romanian deadlifts, step-ups, calf raises, glute bridges and planks. Two sets per exercise in the opening two weeks, light foundation Saturdays and taper, otherwise three sets except step-ups (two). Suggested starting weights are editable. The same set logging, timers, exercise guides, and history work with the new routine.
+
+The long-run calculator estimates intake from editable easy pace and carbohydrates per hour; an optional weight override or latest weigh-in enables a rough running-energy estimate. Training check-ins and settings are stored in the same version-1 backup, under a new optional halfPlan field. Older version-1 backups continue to load. No personal workout data or settings are sent to GitHub.
+
 ## Main features
 
 - **Bobby’s Dashboard:** live local clock, level, favorite badges, running distance, latest weigh-in, weekly recap, and buttons for Almost There and the achievement timeline.
@@ -49,7 +57,7 @@ Open http://localhost:8000/ on the same computer. Local-preview data is separate
 
 ## Files and hosting
 
-Publish the app files at the site root: `index.html`, `app.js`, the feature JavaScript files, `style.css`, `sw.js`, the web manifest, icons, font/license, and artwork. Keep personal JSON backups and screenshots outside the published folder.
+Publish the app files at the site root: `index.html`, `app.js`, the feature JavaScript files (including half-marathon.js), `style.css`, `sw.js`, the web manifest, icons, font/license, and artwork. Keep personal JSON backups and screenshots outside the published folder.
 
 The service worker caches app assets for offline use. The custom font is supplied for personal/noncommercial use; see `daemon-sickness-license.txt`. Scripture attribution appears in the app footer.
 

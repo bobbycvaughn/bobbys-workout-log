@@ -27,6 +27,14 @@ const program = {
   ] },
 };
 
+program.H = { day: 'Runner strength', exercises: [
+  ['goblet', 'Goblet squat', 10, 10, null, 'dumbbell'],
+  ['runner-rdl', 'Dumbbell Romanian deadlift', 10, 10, null, 'each'],
+  ['runner-step', 'Step-ups', 0, 20, '20 total (10 each leg)', 'each'],
+  ['runner-calf', 'Standing calf raises', 0, 15, null, 'each'],
+  ['runner-bridge', 'Glute bridges', null, 12],
+  ['plank', 'Plank', null, 30, '30–45'],
+]};
 const legacyProgram = structuredClone(program);
 program.B.exercises[5] = ['reverse-crunch', 'Reverse crunch', null, 10, '10–12'];
 program.C.exercises[4] = ['db-curl', 'Dumbbell biceps curl', 15, 12, null, 'each'];
@@ -65,6 +73,10 @@ function loadRoutines(data) {
 }
 
 const form = {
+  'runner-rdl': 'Stand with feet hip-width, hold dumbbells close to your thighs, bend knees slightly and hinge at your hips. Lower only until you feel the hamstrings stretch while keeping your back neutral. Stand tall by driving through your feet.',
+  'runner-step': 'Use a low stable step; plant the whole foot, drive through that leg and lower under control. Alternate legs for 20 total reps (10 per side). Start without weights.',
+  'runner-calf': 'Stand near a stable support. Raise both heels slowly, pause at the top, then lower under control. Start with bodyweight; add light weights only when comfortable.',
+  'runner-bridge': 'Lie on your back with knees bent and feet planted. Brace your abdomen and lift hips by squeezing the glutes. Pause, then lower without arching your back.',
   'leg-press': 'Plant your feet shoulder-width on the platform. Lower until your knees bend comfortably while your hips stay against the pad. Press through your whole foot and stop short of locking your knees.',
   'chest-press': 'Adjust the seat so the handles line up with mid-chest. Keep your back against the pad and wrists straight. Press forward, then bring the handles back slowly.',
   'lat-pulldown': 'Secure your thighs under the pad. With a slight lean back, pull your elbows down until the bar approaches your upper chest. Let the bar rise slowly without swinging.',
@@ -93,7 +105,7 @@ function localDate(value) {
 const now = new Date();
 let today = localDate(now);
 let date = today;
-let plan = { 1: 'A', 3: 'B', 5: 'C' }[now.getDay()] || 'A';
+let plan = hmDefaultPlan(today);
 let tab = 'today';
 let section = 'entry';
 let backlog = false;
@@ -107,7 +119,7 @@ function validBackup(data) {
       typeof data.sessions !== 'object') return false;
   if (data.extras !== undefined && (!data.extras || typeof data.extras !== 'object' ||
       Array.isArray(data.extras) || !Object.entries(data.extras).every(([key, rows]) =>
-        /^\d{4}-\d{2}-\d{2}-[ABC]$/.test(key) && Array.isArray(rows) && rows.every(row =>
+        /^\d{4}-\d{2}-\d{2}-[ABCH]$/.test(key) && Array.isArray(rows) && rows.every(row =>
           row && typeof row.name === 'string' && row.name.trim().length > 0 && row.name.length <= 80 &&
           Number.isInteger(row.sets) && row.sets >= 0 && row.sets <= 99 &&
           Number.isInteger(row.reps) && row.reps > 0 && row.reps <= 999)))) return false;
@@ -123,13 +135,13 @@ function validBackup(data) {
     Number.isFinite(entry.amount) && entry.amount > 0 &&
     (entry.type !== 'run' || Number.isFinite(entry.miles) && entry.miles > 0) &&
     (entry.temperature === undefined || entry.type === 'sauna' && Number.isFinite(entry.temperature) && entry.temperature >= 1)))) return false;
-  if (data.exerciseOrder !== undefined && (!data.exerciseOrder || typeof data.exerciseOrder!=='object' || Array.isArray(data.exerciseOrder) || !Object.entries(data.exerciseOrder).every(([key,order])=>/^\d{4}-\d{2}-\d{2}-[ABC]$/.test(key) && Array.isArray(order) && order.length===6 && new Set(order).size===6 && order.every(index=>Number.isInteger(index)&&index>=0&&index<6)))) return false;
-  if (data.routines !== undefined && (!data.routines || typeof data.routines !== 'object' || Array.isArray(data.routines) || !Object.entries(data.routines).every(([key, rows]) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[ABC]$/.test(key) && Array.isArray(rows) && rows.length === 6 && rows.every(row => exerciseVariants.some(allowed => JSON.stringify(row) === JSON.stringify(allowed)))))) return false;
+  if (data.exerciseOrder !== undefined && (!data.exerciseOrder || typeof data.exerciseOrder!=='object' || Array.isArray(data.exerciseOrder) || !Object.entries(data.exerciseOrder).every(([key,order])=>/^\d{4}-\d{2}-\d{2}-[ABCH]$/.test(key) && Array.isArray(order) && order.length===6 && new Set(order).size===6 && order.every(index=>Number.isInteger(index)&&index>=0&&index<6)))) return false;
+  if (data.routines !== undefined && (!data.routines || typeof data.routines !== 'object' || Array.isArray(data.routines) || !Object.entries(data.routines).every(([key, rows]) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[ABCH]$/.test(key) && Array.isArray(rows) && rows.length === 6 && rows.every(row => exerciseVariants.some(allowed => JSON.stringify(row) === JSON.stringify(allowed)))))) return false;
   if (data.activities?.some(entry => (entry.mode!==undefined && (entry.type!=='run'||!['run','walk','mixed'].includes(entry.mode))) || (entry.effort!==undefined && (entry.type!=='run'||!['','easy','moderate','hard'].includes(entry.effort))) || (entry.route!==undefined && (entry.type!=='run'||typeof entry.route!=='string'||entry.route.length>200)))) return false;
   if (data.activities?.some(entry => entry.environment!==undefined && (entry.type!=='run'||!['','treadmill','outside','event'].includes(entry.environment)))) return false;
   if (data.activities?.some(entry => entry.time !== undefined && !/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(entry.time))) return false;
   return Object.entries(data.sessions).every(([key, sets]) => {
-    const match = /^(\d{4}-\d{2}-\d{2})-([ABC])$/.exec(key);
+    const match = /^(\d{4}-\d{2}-\d{2})-([ABCH])$/.exec(key);
     return match && Number.isFinite(Date.parse(match[1])) && Array.isArray(sets) && (sets.length >= 12 || sets.every(set => Number.isInteger(set?.exerciseIndex))) &&
       sets.every((set, index) => {
         const exercise = (data.routines?.[key] || legacyProgram[match[2]].exercises)[exerciseIndexFor(set, index)];
@@ -154,6 +166,7 @@ try {
     extras = data.extras || {};
     notes = data.notes || {};
     activities = data.activities || [];
+    halfPlan = hmNormalize(data.halfPlan);
   }
 } catch {
   status.textContent = 'Saved data could not be read. This session may only be available until you close the app.';
@@ -161,7 +174,7 @@ try {
 
 function save(message = '') {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ version: 1, sessions, extras, notes, activities, routines, exerciseOrder, awards, favoriteAwards, awardDetails, showcaseTitle }));
+    localStorage.setItem(storageKey, JSON.stringify({ version: 1, sessions, extras, notes, activities, routines, exerciseOrder, awards, favoriteAwards, awardDetails, showcaseTitle, halfPlan }));
     status.textContent = message;
   } catch {
     status.textContent = 'Your browser could not save these changes. Export a backup before closing this page.';
@@ -172,10 +185,12 @@ function dateLabel(day) {
   return new Date(day + 'T12:00:00').toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
 
-function defaults(exercises) {
-  return exercises.flatMap(([id, , weight, count]) => [
-    { weight, count, done: false, unit: id === 'plank' ? 'sec' : 'reps' }, { weight, count, done: false, unit: id === 'plank' ? 'sec' : 'reps' },
-  ]);
+function defaults(exercises, key) {
+  const runner=key?.endsWith('-H');
+  return exercises.flatMap(([id, , weight, count], index) =>
+    Array.from({length:runner?hmStrengthCount(key.slice(0,-2),index):2},()=>({
+      weight, count, done:false, unit:id==='plank'?'sec':'reps', ...(runner?{exerciseIndex:index}:{})
+    })));
 }
 
 const timer = document.querySelector('#rest');
@@ -309,17 +324,18 @@ function workout() {
   const weekday = new Date(date + 'T12:00:00').toLocaleDateString('en', { weekday: 'long' });
   const targets = exercises.map(([id, , weight]) => {
     const previous = lastTime(id).filter(set => set.weight > 0);
-    return previous.length ? Math.min(...previous.map(set => set.weight)) : weight;
+    return previous.length ? (plan==='H'&&hmDay(date)?.week<2 ? Math.min(weight??0,...previous.map(set=>set.weight)) : Math.min(...previous.map(set => set.weight))) : weight;
   });
-  const sets = sessions[key] || defaults(exercises).map((set, index) => ({
-    ...set, weight: targets[Math.floor(index / 2)],
+  const sets = sessions[key] || defaults(exercises,key).map((set, index) => ({
+    ...set, weight: targets[exerciseIndexFor(set,index)],
   }));
   view.innerHTML = `
-    <div class="days" aria-label="Program day">${Object.entries(program).map(([letter, item]) =>
-      `<button data-plan="${letter}" aria-pressed="${letter === plan}">${item.day.slice(0, 3)} · ${letter}</button>`).join('')}</div>
-    <div class="session"><div><h2>${weekday} Workout ${plan}</h2>
-    <p id="set-total">${sets.filter(set => set.done).length} of 12 sets complete</p></div>
+    <div class="days" aria-label="Program day">${[["H",program.H], ...Object.entries(program).filter(([letter])=>letter!=="H")].map(([letter, item]) =>
+      `<button data-plan="${letter}" aria-pressed="${letter === plan}">${letter==='H'?'Runner strength':item.day.slice(0, 3)+' · '+letter}</button>`).join('')}</div>
+    <div class="session"><div><h2>${weekday} · ${plan==='H'?'Runner strength':'Workout '+plan}</h2>
+    <p id="set-total">${sets.filter(set => set.done).length} of ${sets.length} sets complete</p></div>
     <div class="date-controls"><label>Workout date<input type="date" id="date" value="${date}"></label><button id="today" ${date === today ? 'disabled' : ''}>Today</button></div></div>
+    ${plan==='H'?'<section class="card hm-card"><p>Half-marathon strength · stay light, keep 2–3 reps in reserve. Step-ups are total reps (10 per leg). Early weeks, Saturdays in the foundation phase, and taper use reduced sets.</p><button id="hm-from-workout">Open training plan</button></section>':''}
     <p class="set-delete-hint">Swipe right on a set to delete it. You’ll be asked to confirm.</p><div class="workout-order-tools"><p>Move exercises up or down for this session.</p>${displayOrder.some((index,position)=>index!==position)?'<button type="button" id="reset-exercise-order">Reset exercise order</button>':''}</div>
     ${displayOrder.map((exerciseIndex,position) => {
       let [id,name,weight,count,range,qualifier] = exercises[exerciseIndex];
@@ -330,7 +346,7 @@ function workout() {
       <p class="exercise-completion" data-exercise-summary="${exerciseIndex}"></p>
       <div class="exercise-panel-body" id="exercise-body-${exerciseIndex}">
       <p><strong>Target</strong> · ${weight === null ? 'Bodyweight' : weight + ' lb' + (qualifier ? ' ' + qualifier : '')}
-      · 2 × ${range || count}${id === 'plank' ? ' sec' : ' reps'}</p>
+      · ${plan==='H'?hmStrengthCount(date,exerciseIndex):2} × ${range || count}${id === 'plank' ? ' sec' : ' reps'}</p>
       ${last.length ? `<p class="last-time"><strong>Last time</strong><br>${last.map(set => set.label).join('<br>')}</p>` : ''}
       ${setIndices(sets, exerciseIndex).map((index, offset) => {
         const set = sets[index];
@@ -343,6 +359,7 @@ function workout() {
       <div class="exercise-panel-controls"><button class="add-set" data-add-set="${exerciseIndex}" aria-label="Add set for ${name}">+ Add set</button><button type="button" data-exercise-toggle="${exerciseIndex}" aria-controls="exercise-body-${exerciseIndex}">Hide sets</button></div>
 </section>`; }).join('')}`;
 
+  const planLink=view.querySelector('#hm-from-workout');if(planLink)planLink.onclick=()=>hmOpen(date);
   const canReorder=()=>{if(view.querySelector('[data-plank][data-running="true"]')){status.textContent='Finish or stop the plank timer before moving exercises.';return false;}return true;};
   view.querySelectorAll('[data-move-exercise]').forEach(button=>button.onclick=()=>{
     if(!canReorder())return;
@@ -706,7 +723,7 @@ function loggedSessions() {
   return [...new Set([...Object.keys(sessions), ...Object.keys(extras), ...Object.keys(notes)])].sort().reverse()
     .map(key => {
       const plan = key.at(-1);
-      return { key, date: key.slice(0, -2), plan, sets: sessions[key] || defaults(program[plan].exercises) };
+      return { key, date: key.slice(0, -2), plan, sets: sessions[key] || defaults(exercisesFor(key),key) };
     }).filter(log => log.sets.some(set => set.done) || extras[log.key]?.some(row => actualSets(row).some(set => set.done)) || notes[log.key]);
 }
 
@@ -825,7 +842,7 @@ function progress() {
     '<p>Complete sets to see your latest and best results.</p>'}`;
 }
 
-const sectionNames = { today: 'Bobby’s Dashboard', workout: 'Workout', run: 'Run', sauna: 'Sauna', weight: 'Weight' };
+const sectionNames = { training: 'Half Marathon', today: 'Bobby’s Dashboard', workout: 'Workout', run: 'Run', sauna: 'Sauna', weight: 'Weight' };
 
 function runMetrics(entry) {
   const weight = activities.filter(item => item.type === 'weight' && item.date <= entry.date)
@@ -866,7 +883,9 @@ function storeActivityEntry(entry, original = null) {
 function activityEntry() {
   const type = tab;
   const original = editingEntry?.type === type && activities.includes(editingEntry) ? editingEntry : null;
+  const planned = type==='run'&&!original?hmRunDraft:null;
   view.innerHTML = `<h2>${original ? 'Edit' : 'Log'} ${type === 'weight' ? 'body weight' : 'a ' + (type === 'sauna' ? 'sauna visit' : 'run')}</h2>
+    ${planned?`<section class="card hm-card"><p>Scheduled · ${dateLabel(planned.date)} · ${hmTitle(planned)}. Enter your actual time and distance.</p><button id="hm-back-run">Return to training plan</button></section>`: (type==='run'?'<section class="card hm-card"><button id="hm-back-run">View half marathon schedule</button></section>':'')}
     <section class="card"><form id="activity-form">
       <label class="activity-date">Date<input name="date" type="date" value="${today}" required></label>
       ${type === 'run' ? '<label>Activity type<select name="mode"><option value="run">Run</option><option value="walk">Walk</option><option value="mixed">Run/Walk</option></select></label><label>Location (optional)<select name="environment"><option value="">Not specified</option><option value="treadmill">Treadmill</option><option value="outside">Outside</option><option value="event">Event</option></select></label><p class="run-entry-hint">Running badges count Run entries. Each activity type keeps separate distance records.</p>' : ''}
@@ -882,6 +901,13 @@ function activityEntry() {
       ${original ? '<button type="button" id="cancel-edit">Cancel editing</button>' : ''}
     </form><p id="entry-result" role="status"></p></section>`;
   const form = view.querySelector('form');
+  const planButton=view.querySelector('#hm-back-run');
+  if(planButton)planButton.onclick=()=>{const next=planned?.date||today;hmRunDraft=null;hmOpen(next);};
+  if(planned){
+    form.elements.date.value=planned.date;
+    form.elements.mode.value=planned.kind==='RW'?'mixed':'run';
+    if(planned.kind==='Race')form.elements.environment.value='event';
+  }
   const result = view.querySelector('#entry-result');
   if (original) {
     const fields = form.elements;
@@ -940,6 +966,7 @@ function activityEntry() {
       render();
       return;
     }
+    if (planned) hmRunDraft=null;
     save('Entry saved.');
     checkAchievements(true,{activityDate:entry.date,source:sectionNames[type]+' · '+entryText(entry)});
     result.textContent = 'Saved · ' + entryText(entry);
@@ -1090,8 +1117,9 @@ view.addEventListener('focusin', event => {
 function render() {
   updateShowcaseTitle();
   document.querySelectorAll('[data-tab]').forEach(button => button.setAttribute('aria-pressed', button.dataset.tab === tab));
-  document.querySelector('#section-nav').hidden = ['today', 'sauna', 'weight', 'achievements'].includes(tab);
+  document.querySelector('#section-nav').hidden = ['today', 'sauna', 'weight', 'achievements', 'training'].includes(tab);
   if (tab === 'today') { renderToday(); return; }
+  if (tab === 'training') { hmRender(); return; }
   if (tab === 'achievements') { renderAchievements(); return; }
   document.querySelector('#section-nav').setAttribute('aria-label', sectionNames[tab] + ' views');
   document.querySelectorAll('[data-section]').forEach(button => button.setAttribute('aria-pressed', button.dataset.section === section));
@@ -1145,6 +1173,7 @@ async function rotateVerse() {
 
 
 document.querySelector('#today-tab').onclick = () => openMainTab('today');
+document.querySelector('#training-tab').onclick = () => hmOpen();
 
 document.querySelector('#award-tab').onclick = () => { editingEntry = null; tab = 'achievements'; section = 'entry'; rotateVerse(); render(); window.scrollTo({top:0}); };
 
@@ -1153,7 +1182,9 @@ document.querySelector('#main-nav').onclick = event => {
   if (tab === event.target.dataset.tab && section === 'entry') return;
   rotateVerse();
   editingEntry = null;
+  hmRunDraft=null;
   tab = event.target.dataset.tab;
+  if(tab==='workout'){date=today;plan=hmDefaultPlan(today);}
   section = 'entry';
   backlog = false;
   render();
@@ -1168,7 +1199,7 @@ document.querySelector('#section-nav').onclick = event => {
 };
 
 document.querySelector('#export').onclick = () => {
-  const blob = new Blob([JSON.stringify({ version: 1, sessions, extras, notes, activities, routines, exerciseOrder, awards, favoriteAwards, awardDetails, showcaseTitle }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 1, sessions, extras, notes, activities, routines, exerciseOrder, awards, favoriteAwards, awardDetails, showcaseTitle, halfPlan }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -1193,6 +1224,7 @@ backup.onchange = async () => {
     extras = data.extras || {};
     notes = data.notes || {};
     activities = data.activities || [];
+    halfPlan = hmNormalize(data.halfPlan);
     save('Backup restored.');
     checkAchievements(false);
     render();
@@ -1208,7 +1240,7 @@ document.addEventListener('visibilitychange', () => {
   if (current === today) return;
   today = current;
   date = today;
-  plan = { 1: 'A', 3: 'B', 5: 'C' }[new Date().getDay()] || 'A';
+  plan = hmDefaultPlan(today);
   render();
 });
 
