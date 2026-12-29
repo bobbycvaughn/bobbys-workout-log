@@ -144,12 +144,24 @@ function hmProgressCard(){
   const weekly=HM_DAYS.slice(hmWeekFor(today)*7,hmWeekFor(today)*7+7);
   const planned=weekly.reduce((sum,row)=>sum+row.miles,0);
   const done=weekly.reduce((sum,row)=>sum+hmActual(row).miles,0);
-  card.innerHTML=`<div class="hm-heading"><div><p class="hm-kicker">Half marathon · May 2, 2027</p><h3>${daysLeft>0?daysLeft+' days to race':daysLeft===0?'Race day!':'Race day has passed'}</h3></div><span class="hm-tag">${day?'Week '+(day.week+1)+'/18':'13.1 MI'}</span></div>
-  <div class="hm-progress-line"><span>${hmNumber(done)} / ${hmNumber(planned)} mi this week</span><progress max="${planned||1}" value="${Math.min(done,planned)}"></progress></div>
-  <p>${day?'Today · '+hmTitle(day):daysLeft>0?'Plan starts December 28.':'Review your training plan and history.'}</p><div class="hm-actions"><button data-hm-open>View training plan</button>${day?.miles?'<button data-hm-run>Log planned run</button>':''}${day?.strength?'<button data-hm-strength>Runner strength</button>':''}</div>`;
+  const status=day?hmStatus(day):'planned';
+  const completed=weekly.filter(row=>hmStatus(row)==='done').length;
+  const recovery=day&&!day.miles&&!day.strength;
+  const statusLabel={done:'Complete',partial:'In progress',skipped:'Skipped',planned:'Planned'};
+  const shortDay=['M','T','W','T','F','S','S'];
+  card.innerHTML=`<div class="race-summary"><div><p class="hm-kicker">May 2, 2027 · Half marathon</p><h3 class="race-count">${daysLeft>0?daysLeft+' <small>days to race</small>':daysLeft===0?'Race day!':'Race finished'}</h3></div><span class="hm-tag">${day?'Week '+(day.week+1)+'/18':'13.1 mi'}</span></div>
+  ${day?`<div class="today-workout"><div class="hm-heading"><h3>Today's training</h3><span class="hm-tag hm-${status}">${statusLabel[status]}</span></div>
+  <div class="today-task"><div class="task-icon" aria-hidden="true">${day.miles?'↗':day.strength?'◆':day.kind==='R'?'☾':'↔'}</div><div><strong>${day.miles?hmNumber(day.miles)+' mi · '+HM_LABELS[day.kind]:HM_LABELS[day.kind]}</strong><p>${day.kind==='R'?'Recovery is part of the plan.':day.kind==='S'?'25–40 min · keep reps in reserve':day.kind==='X'?'30 min · low-impact, easy effort':day.kind==='W'?'Easy effort · no distance target':day.kind==='Race'?'Use your practiced race strategy.':day.kind==='T'?'Moderate effort only if recovered.':'Comfortable, conversational effort'}</p></div></div>
+  ${day.strength&&day.kind!=='S'?'<div class="today-task"><div class="task-icon" aria-hidden="true">◆</div><div><strong>Runner strength</strong><p>25–40 min · keep reps in reserve</p></div></div>':''}
+  <div class="hm-actions">${day.miles?'<button class="primary" data-hm-run>Log planned run</button>':''}${day.strength?'<button '+(!day.miles?'class="primary" ':'')+'data-hm-strength>Open strength workout</button>':''}${recovery&&status!=='done'?'<button class="primary" data-hm-recover>Mark '+(day.kind==='R'?'recovery':'session')+' complete</button>':''}<button data-hm-open>View training plan</button></div></div>`:`<p>${daysLeft>0?'Your training starts December 28.':'Review your training plan and history.'}</p><div class="hm-actions"><button class="primary" data-hm-open>View training plan</button></div>`}
+  <div class="weekly-training"><div class="hm-heading"><h3>This week</h3><strong>${completed}/7 days complete</strong></div>
+  <div class="week-dots">${weekly.map((row,i)=>{const state=hmStatus(row);return `<div><span>${shortDay[i]}</span><button type="button" class="week-dot hm-${state}${row.date===today?' current-day':''}" data-hm-dot="${row.date}" aria-label="${dateLabel(row.date)} · ${hmTitle(row)} · ${statusLabel[state]}" title="${hmTitle(row)} · ${statusLabel[state]}">${state==='done'?'✓':state==='partial'?'◐':state==='skipped'?'–':row.kind==='R'?'☾':'·'}</button></div>`;}).join('')}</div>
+  <div class="hm-progress-line"><span>${hmNumber(done)} / ${hmNumber(planned)} mi logged this week</span><progress max="${planned||1}" value="${Math.min(done,planned)}" aria-label="Weekly planned mileage progress"></progress></div></div>`;
   card.querySelector('[data-hm-open]').onclick=()=>hmOpen();
   if(day?.miles)card.querySelector('[data-hm-run]').onclick=()=>hmLaunchRun(day.date);
   if(day?.strength)card.querySelector('[data-hm-strength]').onclick=()=>hmLaunchStrength(day.date);
+  const recover=card.querySelector('[data-hm-recover]');if(recover)recover.onclick=()=>hmSetStatus(day.date,'done');
+  card.querySelectorAll('[data-hm-dot]').forEach(button=>button.onclick=()=>hmOpen(button.dataset.hmDot));
   return card;
 }
 function hmFuelHTML(day){

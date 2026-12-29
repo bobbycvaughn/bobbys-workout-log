@@ -46,13 +46,14 @@ function renderToday() {
   const dayName = new Date(today+'T12:00:00').toLocaleDateString(undefined,{weekday:'long'});
   const latestWeight = activities.filter(e=>e.type==='weight' && e.date<=today).slice().reverse().sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''))[0];
   const runMiles = activities.filter(e=>isRunningEntry(e) && e.date===today).reduce((sum,e)=>sum+e.miles,0);
-  view.innerHTML = `<h2>Bobby’s Dashboard</h2><p class="today-date">${dayName} · ${dateLabel(today)}</p>
-    <section class="card"><h3>Level ${Math.floor(xp/500)+1}</h3>${favoriteBadgesHTML()}<p>${xp} XP · ${500-xp%500} to next level</p><progress value="${xp%500}" max="500" aria-label="Level progress"></progress><button data-open="achievements">Choose favorite badges</button></section>
+  view.innerHTML = `<div class="dashboard-heading"><h2>Today</h2><p class="today-date">${dayName} · ${dateLabel(today)}</p></div>
+    <section class="card dashboard-level"><h3>Level ${Math.floor(xp/500)+1}</h3>${favoriteBadgesHTML()}<p>${xp} XP · ${500-xp%500} to next level</p><progress value="${xp%500}" max="500" aria-label="Level progress"></progress><button data-open="achievements">Choose favorite badges</button></section>
     <div class="dashboard-stats"><section class="stat"><strong>${Number(runMiles.toFixed(2))} mi</strong>Run today</section><section class="stat"><strong>${latestWeight ? latestWeight.amount+' lb' : '—'}</strong>${latestWeight ? 'Latest · '+dateLabel(latestWeight.date)+(latestWeight.time?' · '+clockLabel(latestWeight.time):' · Time not recorded') : 'No weigh-ins yet'}</section></div>
     <section class="card" id="weekly-recap"></section>`;
   view.querySelectorAll('[data-open]').forEach(button=>button.onclick=()=>openMainTab(button.dataset.open,button.dataset.letter));
-  view.querySelector('.dashboard-stats').before(hmProgressCard());
-  view.querySelector('#weekly-recap').before(achievementTools());
+  view.querySelector('.dashboard-level').before(hmProgressCard());
+  view.append(view.querySelector('.dashboard-level'));
+  view.append(achievementTools());
   renderWeeklyRecap();
 }
 function renderWeeklyRecap() {

@@ -1,6 +1,6 @@
 # Bobby’s Workout Log
 
-A mobile-first, locally saved workout and activity tracker with a black-and-red metal theme. Track lifting, runs and walks, sauna visits, and body weight. The app works offline after its files have been cached and can be installed on a phone’s Home Screen.
+A mobile-first, locally saved workout and activity tracker with selectable Performance, Iron, Endurance, Daylight, Classic Iron and system appearance modes. Track lifting, runs and walks, sauna visits, and body weight. The app works offline after its files have been cached and can be installed on a phone’s Home Screen.
 
 [Open Bobby’s Workout Log](https://bobbycvaughn.github.io/bobbys-workout-log/)
 
@@ -11,6 +11,12 @@ The 18-week plan is on the dashboard and in the dedicated Half Marathon Plan tab
 Runner strength (Workout H) is the default during the training period; original A/B/C routines and historical exercise IDs remain available. The new plan contains goblet squats, Romanian deadlifts, step-ups, calf raises, glute bridges and planks. Two sets per exercise in the opening two weeks, light foundation Saturdays and taper, otherwise three sets except step-ups (two). Suggested starting weights are editable. The same set logging, timers, exercise guides, and history work with the new routine.
 
 The long-run calculator estimates intake from editable easy pace and carbohydrates per hour; an optional weight override or latest weigh-in enables a rough running-energy estimate. Training check-ins and settings are stored in the same version-1 backup, under a new optional halfPlan field. Older version-1 backups continue to load. No personal workout data or settings are sent to GitHub.
+
+## Appearance
+
+Use the gear icon to switch themes instantly. Performance is the initial default; Classic Iron preserves the original black/red artwork and timer. Match device follows the OS light/dark setting. Appearance preferences use a separate local browser key; changing themes never touches workout records or backup contents.
+
+The Today dashboard prioritizes the race countdown, actual scheduled workout, weekly completion and mileage before rewards. Rest and recovery can be logged without adding mileage. Existing recap, achievements, history, and logging features remain available.
 
 ## Main features
 
@@ -25,7 +31,7 @@ The long-run calculator estimates intake from editable easy pace and carbohydrat
 
 175 achievements include visible goals and hidden mysteries, personal-record improvements, three-workout weeks, and balanced weeks with a run. First dated results establish PR baselines. Qualifying weeks do not need to be consecutive. A full workout completes both original sets of all six planned exercises; extra sets are optional.
 
-Gold, Blue Flame, Green Flame, and Super badges have distinct artwork and celebrations. Mystery requirements stay hidden until earned. All unfinished visible goals use red progress bars. Phone screens show four compact badge cards per row; tap a known goal for its full description and progress. Mystery goals remain hidden. Tap an unlocked badge to view its celebration, choose up to three favorites, or use its name as a showcase title. Favorites have a corner star. Animations respect the device’s Reduce Motion preference.
+Gold, Blue Flame, Green Flame, and Super badges have distinct artwork and celebrations. Mystery requirements stay hidden until earned. Unfinished goals use the selected theme’s accent color (red in Classic Iron). Phone screens show four compact badge cards per row; tap a known goal for its full description and progress. Mystery goals remain hidden. Tap an unlocked badge to view its celebration, choose up to three favorites, or use its name as a showcase title. Favorites have a corner star. Animations respect the device’s Reduce Motion preference.
 
 Almost There shows the three closest known goals. The achievement timeline scrolls horizontally from oldest to newest, with Earlier/Later controls and swipe/keyboard support. New unlocks retain their triggering activity; older badges explain when the original activity was not recorded.
 
@@ -57,7 +63,7 @@ Open http://localhost:8000/ on the same computer. Local-preview data is separate
 
 ## Files and hosting
 
-Publish the app files at the site root: `index.html`, `app.js`, the feature JavaScript files (including half-marathon.js), `style.css`, `sw.js`, the web manifest, icons, font/license, and artwork. Keep personal JSON backups and screenshots outside the published folder.
+Publish the app files at the site root: `index.html`, `app.js`, the feature JavaScript files (including half-marathon.js and theme.js), `style.css`, `themes.css`, `sw.js`, the web manifest, icons, font/license, and artwork. Keep personal JSON backups and screenshots outside the published folder.
 
 The service worker caches app assets for offline use. The custom font is supplied for personal/noncommercial use; see `daemon-sickness-license.txt`. Scripture attribution appears in the app footer.
 

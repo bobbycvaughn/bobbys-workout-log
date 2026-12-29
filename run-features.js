@@ -40,14 +40,14 @@ function renderRunProgress(entries) {
   const count=filtered.filter(e=>e.date>=current.start&&e.date<=current.end).length;
   card.innerHTML='<h3>This week</h3><p>'+Number(current.total.toFixed(2))+' mi · '+sessionDuration(minutes)+' min:sec · '+count+' sessions</p><h3>Weekly distance</h3><p>Last 8 weeks · Monday–Sunday · This week is still in progress.</p>';
   const max=Math.max(1,...weeks.map(week=>week.total));
-  const colors={run:'#ff8177',walk:'#c9b4b0',mixed:'#e7aa65'};
+  const colors={run:'var(--chart-accent, #ff8177)',walk:'var(--chart-walk, #c9b4b0)',mixed:'var(--chart-mixed, #e7aa65)'};
   const bars=weeks.map((week,index)=>{
     const x=34+index*40;let bottom=136;
     const segments=Object.entries(week.totals).map(([mode,miles])=>{const height=112*miles/max;bottom-=height;return `<rect x="${x}" y="${bottom}" width="25" height="${height}" fill="${colors[mode]}"><title>${movementNames[mode]}: ${Number(miles.toFixed(2))} mi</title></rect>`;}).join('');
     const day=new Date(week.start+'T12:00:00');
-    return segments+`<text x="${x+12}" y="157" text-anchor="middle" fill="#d7c7c0" font-size="12">${day.getMonth()+1}/${day.getDate()}</text>`;
+    return segments+`<text x="${x+12}" y="157" text-anchor="middle" fill="var(--chart-label, #d7c7c0)" font-size="12">${day.getMonth()+1}/${day.getDate()}</text>`;
   }).join('');
-  card.insertAdjacentHTML('beforeend',`<svg class="weekly-distance-chart" viewBox="0 0 360 170" role="img" aria-label="Weekly distance in miles for the last eight weeks"><path d="M28 24V136H354" fill="none" stroke="#75413c"/><text x="24" y="28" text-anchor="end" fill="#d7c7c0" font-size="12">${Number(max.toFixed(1))}</text><text x="24" y="140" text-anchor="end" fill="#d7c7c0" font-size="12">0</text>${bars}</svg><p class="movement-legend"><span style="color:${colors.run}">Run</span> · <span style="color:${colors.walk}">Walk</span> · <span style="color:${colors.mixed}">Run/Walk</span></p>`);
+  card.insertAdjacentHTML('beforeend',`<svg class="weekly-distance-chart" viewBox="0 0 360 170" role="img" aria-label="Weekly distance in miles for the last eight weeks"><path d="M28 24V136H354" fill="none" stroke="var(--chart-axis, #75413c)"/><text x="24" y="28" text-anchor="end" fill="var(--chart-label, #d7c7c0)" font-size="12">${Number(max.toFixed(1))}</text><text x="24" y="140" text-anchor="end" fill="var(--chart-label, #d7c7c0)" font-size="12">0</text>${bars}</svg><p class="movement-legend"><span style="color:${colors.run}">Run</span> · <span style="color:${colors.walk}">Walk</span> · <span style="color:${colors.mixed}">Run/Walk</span></p>`);
   const values=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Weekly totals';values.append(summary);
   const list=document.createElement('ul');weeks.forEach(week=>{const li=document.createElement('li');li.textContent=dateLabel(week.start)+' · '+Number(week.total.toFixed(2))+' mi';list.append(li);});values.append(list);card.append(values);view.append(card);
   const heading=document.createElement('h3');heading.textContent='Records by distance';view.append(heading);
